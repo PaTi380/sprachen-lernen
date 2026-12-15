@@ -3668,7 +3668,7 @@ function startSession(unitId){
     Q=r.map(i=>({it:i,type:typeFor(i,S.items[i.id].box),first:true}));
     toast('Nichts fällig – freie Übungsrunde.');
   }
-  sess={n:0,ok:0,xp0:S.xp,total:Q.length};
+  sess={n:0,ok:0,xp0:S.xp,total:Q.length,unit:unitId||null};
   view='session';render();nextQ();
 }
 function startPron(unitId){
@@ -3676,7 +3676,7 @@ function startPron(unitId){
   const learned=pool.filter(i=>S.items[i.id]);
   const src=unitId?pool:(learned.length>=5?learned:pool);
   Q=shuffle(src).slice(0,10).map(i=>({it:i,type:'speak',first:false,pron:true}));
-  sess={n:0,ok:0,xp0:S.xp,total:Q.length};
+  sess={n:0,ok:0,xp0:S.xp,total:Q.length,pron:true,unit:unitId||null};
   view='session';render();nextQ();
 }
 function nextQ(){if(!Q.length)return endSession();cur=Q.shift();cur.tries=0;cur.answered=false;renderQ()}
@@ -3724,13 +3724,13 @@ function render(){
   if(NAVV.includes(view)){app.insertAdjacentHTML('beforeend',navHTML());window.scrollTo(0,0)}
 }
 function chooseHTML(){
-  return `<div class="top"><div class="brand">Sprachen <span>lernen</span><small class="ver">v1.21</small></div><div class="nav">${DEMO?'':'<span class="who">👤 '+esc(USER||'')+'</span>'}<button onclick="logout()" title="Abmelden">${DEMO?'🎬 Demo beenden':'Abmelden'}</button></div></div>
+  return `<div class="top"><div class="brand">Sprachen <span>lernen</span><small class="ver">v1.22</small></div><div class="nav">${DEMO?'':'<span class="who">👤 '+esc(USER||'')+'</span>'}<button onclick="logout()" title="Abmelden">${DEMO?'🎬 Demo beenden':'Abmelden'}</button></div></div>
 <h2 style="margin:4px 0">${DEMO?'Demo: Welche Sprache möchtest du ansehen?':'Hallo '+esc(USER||'')+'! Welche Sprache möchtest du lernen?'}</h2><p class="meta" style="margin:0 0 4px">Jede Sprache hat ihren eigenen Lernpfad und eigenen Fortschritt. Du kannst jederzeit wechseln.</p>${lastLine()}
 <div class="units">${LANGS.map(l=>`<div class="card unit" ${l.id===LANGID?'style="border:2px solid var(--blue2)"':''}><span class="ico">${l.flag}</span><h3>${esc(l.name)}</h3><p>${esc(l.native)} · ${esc(l.desc)}</p><div class="row"><button class="primary" onclick="setLang('${l.id}')">${l.id===LANGID?'Weiter':'Lernen'}</button></div></div>`).join('')}</div>`;
 }
 function setLang(id){try{localStorage.setItem('sprachen_lernen_lang_'+USER,id)}catch(e){}if(CLOUD.on&&CLOUD.user&&!DEMO){CLOUD.db.doc('users/'+USER).set({lang:id,name:USER},{merge:true}).catch(()=>{})}if(CLOUD.t){clearTimeout(CLOUD.t);cloudPush()}if(id===LANGID){go('home');return}location.reload()}
 function loginHTML(){
-  return `<div class="top"><div class="brand">Sprachen <span>lernen</span><small class="ver">v1.21</small></div></div>
+  return `<div class="top"><div class="brand">Sprachen <span>lernen</span><small class="ver">v1.22</small></div></div>
 <div class="card" style="max-width:420px;margin:20px auto"><h2 style="margin-top:0">Anmelden</h2><p class="meta">Wer lernt heute? Jeder hat seinen eigenen Fortschritt.${CLOUD.on?' <br>☁️ Dein Fortschritt wird online gesichert und ist auf allen Geräten verfügbar.':''}</p>
 <div class="opts" style="grid-template-columns:1fr 1fr">${USERS.map(u=>`<button class="opt" id="u_${u}" onclick="pickUser('${u}')">${esc(u)}</button>`).join('')}</div>
 <div style="margin-top:14px"><input id="pw" class="txt" type="password" autocomplete="current-password" placeholder="Passwort" onkeydown="if(event.key==='Enter')doLogin()"></div>
@@ -3855,7 +3855,7 @@ function fsGet(){try{return localStorage.getItem('sprachen_lernen_fs')||'auto'}c
 function fsApply(){const v=fsGet(),p=v==='auto'?fsAuto():(+v||100);try{document.documentElement.style.fontSize=(16*p/100)+'px'}catch(e){}}
 function fsSet(v){try{localStorage.setItem('sprachen_lernen_fs',v)}catch(e){}fsApply();render()}
 try{fsApply()}catch(e){}
-const APP_VERSION='2026-10-26.7';
+const APP_VERSION='2026-12-15.1';
 let DEV=null;try{DEV=sessionStorage.getItem('sprachen_lernen_dev')}catch(e){}
 if(!DEV){DEV=Math.random().toString(36).slice(2,8);try{sessionStorage.setItem('sprachen_lernen_dev',DEV)}catch(e){}}
 const LAST={t0:Date.now(),prev:null};
@@ -4419,7 +4419,7 @@ async function podFinish(out,rate,chars,steps,get){
   POD.gen='';POD.genPct=0;render();toast('🎧 Folge fertig: '+name+(chars?' · '+chars+' Zeichen':''));
 }
 function go(v,arg){if(v!=='vocab')VPLAY=null;if(v!=='podcast'&&typeof podStop==='function'&&POD.live)podStop(true);stopSpeech();document.querySelectorAll('.confetti').forEach(e=>e.remove());clearTimers();view=v;viewArg=arg;render()}
-function topbar(){return `<div class="top"><div class="brand" onclick="go('home')" style="cursor:pointer">${esc(LANG.native)} <span>lernen</span><small class="ver">v1.21</small></div>
+function topbar(){return `<div class="top"><div class="brand" onclick="go('home')" style="cursor:pointer">${esc(LANG.native)} <span>lernen</span><small class="ver">v1.22</small></div>
 <div class="nav"><span id="cloudst" title="Sicherung" style="align-self:center;font-size:.85rem">${cloudBadge()}</span><button onclick="go('choose')" title="Sprache wechseln">${LANG.flag}</button><button onclick="go('settings')" title="Einstellungen">⚙️</button>${DEMO?'':'<span class="who">👤 '+esc(USER||'')+'</span>'}<button onclick="logout()" title="${DEMO?'Demo beenden':'Abmelden'}">${DEMO?'🎬 Ende':'Abmelden'}</button></div></div>`}
 function unitProgress(u){
   const ids=ALL.filter(i=>i.unit===u.id);
@@ -4511,7 +4511,7 @@ ${CLOUD.on&&!DEMO?`<p class="meta">☁️ Dein Fortschritt wird automatisch onli
 <div class="field"><label>Alles exportieren<small>Alle Sprachen von ${esc(USER||'')} als Datei – Notfallkopie</small></label><button onclick="exportAll()">⬇ Datei</button></div>
 <div class="field"><label>Aus Datei wiederherstellen<small>Sicherungsdatei einlesen (alle Sprachen oder eine)</small></label><button onclick="$('#imp').click()">⬆ Datei</button></div>
 <div class="field"><label>Diese Sprache zurücksetzen<small>Löscht den Fortschritt in ${esc(LANG.name)}</small></label><button class="ghost" onclick="resetData()">Zurücksetzen</button></div>
-<p class="meta" style="margin-top:10px">Version 1.21 · Build ${APP_VERSION}</p>
+<p class="meta" style="margin-top:10px">Version 1.22 · Build ${APP_VERSION}</p>
 <input id="imp" type="file" accept=".json" hidden onchange="importData(this.files[0])"></div>`;
 }
 function exportData(){const b=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(USER||'gast').toLowerCase()+'-'+LANG.exportName;a.click()}
@@ -4521,7 +4521,7 @@ function summaryHTML(){
   const acc=sess.n?Math.round(sess.ok/sess.n*100):0;
   return topbar()+`<div class="card center summary"><div class="big">${acc>=80?'🎉':acc>=50?'👍':'💪'}</div><h2>Runde geschafft!</h2>
 <p>${sess.ok} von ${sess.n} Antworten richtig (${acc}%)<br>+${S.xp-sess.xp0} Punkte</p>
-<div class="actions"><button class="primary" onclick="startSession()">Nächste Runde</button><button onclick="go('home')">Zur Übersicht</button></div></div>${wrongListHTML(sess.wrong)}`;
+<div class="actions"><button class="primary" onclick="${sess.pron?(sess.unit?`startPron('${sess.unit}')`:'startPron()'):(sess.unit?`startSession('${sess.unit}')`:'startSession()')}">${sess.pron?'🎤 Nächste Sprechrunde':'Nächste Runde'}</button>${sess.pron?`<button onclick="startSession(${sess.unit?`'${sess.unit}'`:''})">Normal üben</button>`:''}<button onclick="go('home')">Zur Übersicht</button></div></div>${wrongListHTML(sess.wrong)}`;
 }
 
 /* ---------- Aufgaben ---------- */
@@ -4622,30 +4622,56 @@ function submitDict(){
 
 /* ---------- Spracheingabe ---------- */
 let rec=null;
-function startRec(){
+let RECMISS=0;
+function recEval(alts){
+  const mic=$('#mic'),msg=$('#recmsg');if(!cur||cur.answered)return;
+  alts=alts.map(a=>String(a||'').trim()).filter(Boolean);if(!alts.length)return false;
+  RECMISS=0;
+  const sc=speechScore(alts,cur.it);
+  $('#heard').innerHTML='Verstanden: <b>'+esc(alts[0])+'</b> ('+Math.round(sc*100)+'%)';
+  if(sc>=.72){cur.answered=true;if(mic)mic.disabled=true;feedback(true)}
+  else{cur.tries++;if(msg)msg.textContent=cur.tries>=2?'Noch nicht ganz. Du kannst es nochmal versuchen oder aufgeben.':'Fast – versuch es nochmal, sprich deutlich.'}
+  return true;
+}
+function startRec(auto){
   if(!SR){toast('Spracheingabe wird hier nicht unterstützt (bitte Chrome oder Edge nutzen).');return}
-  if(cur.answered)return;
-  if(rec){try{rec.abort()}catch(e){}}
-  if(TTS)speechSynthesis.cancel();
-  rec=new SR();rec.lang=LANG.tts;rec.interimResults=false;rec.maxAlternatives=5;
+  if(!cur||cur.answered)return;
+  if(rec){try{rec.onend=null;rec.onerror=null;rec.abort()}catch(e){}rec=null}
   const mic=$('#mic'),msg=$('#recmsg');
-  mic.classList.add('rec');msg.textContent='Ich höre zu …';
-  let got=false;
-  rec.onresult=e=>{
-    got=true;
-    const alts=[...e.results[0]].map(a=>a.transcript);
-    const sc=speechScore(alts,cur.it);
-    $('#heard').innerHTML='Verstanden: <b>'+esc(alts[0])+'</b> ('+Math.round(sc*100)+'%)';
-    if(sc>=.72){cur.answered=true;mic.disabled=true;feedback(true)}
-    else{cur.tries++;msg.textContent=cur.tries>=2?'Noch nicht ganz. Du kannst es nochmal versuchen oder aufgeben.':'Fast – versuch es nochmal, sprich deutlich.'}
-  };
-  rec.onerror=e=>{
-    const m={'not-allowed':'Mikrofon-Zugriff wurde blockiert. Erlaube ihn in der Adressleiste.','service-not-allowed':'Mikrofon-Zugriff wurde blockiert.','no-speech':'Nichts gehört – tippe nochmal aufs Mikrofon.','network':'Spracherkennung braucht eine Internetverbindung.','audio-capture':'Kein Mikrofon gefunden.'};
-    msg.textContent=m[e.error]||('Fehler: '+e.error);
-    if(e.error==='not-allowed'||e.error==='service-not-allowed'){msg.textContent='Das Browser-Mikrofon ist auf dieser Seite gesperrt. Nutze stattdessen das Tastatur-Mikrofon unten.';showDict()}
-  };
-  rec.onend=()=>{mic.classList.remove('rec');if(!got&&msg.textContent==='Ich höre zu …')msg.textContent='Nichts gehört – tippe nochmal aufs Mikrofon.'};
-  try{rec.start()}catch(e){msg.textContent='Konnte das Mikrofon nicht starten.'}
+  try{stopSpeech()}catch(e){if(TTS)speechSynthesis.cancel()}
+  mic.classList.add('rec');msg.textContent='Einen Moment …';
+  // Handy/Tablet: erst die Sprachausgabe ganz freigeben lassen, sonst hört das Mikrofon nichts
+  setTimeout(()=>{
+    if(!cur||cur.answered)return;
+    const r=new SR();rec=r;r.lang=LANG.tts;r.continuous=false;r.interimResults=true;r.maxAlternatives=5;
+    let done=false,interim=[],heardSound=false;const t0=Date.now();
+    msg.textContent='Ich höre zu … sprich jetzt';
+    r.onsoundstart=r.onspeechstart=()=>{heardSound=true};
+    r.onresult=e=>{
+      for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i];const alts=[...res].map(a=>a.transcript);
+        if(res.isFinal){if(!done){done=true;recEval(alts)}}else interim=alts}
+    };
+    r.onerror=e=>{
+      if(e.error==='aborted')return;
+      if(e.error==='no-speech')return; // wird in onend behandelt
+      const m={'not-allowed':'Mikrofon-Zugriff wurde blockiert. Erlaube ihn in der Adressleiste.','service-not-allowed':'Mikrofon-Zugriff wurde blockiert.','network':'Spracherkennung braucht eine Internetverbindung.','audio-capture':'Kein Mikrofon gefunden – ist ein anderes Programm (z. B. Anruf) aktiv?','language-not-supported':'Die Spracherkennung kennt '+LANG.name+' auf diesem Gerät nicht. Nutze das Tastatur-Mikrofon unten.'};
+      done=true;msg.textContent=m[e.error]||('Fehler: '+e.error);
+      if(e.error==='not-allowed'||e.error==='service-not-allowed'){msg.textContent='Das Browser-Mikrofon ist auf dieser Seite gesperrt. Nutze stattdessen das Tastatur-Mikrofon unten.';showDict()}
+      if(e.error==='language-not-supported')showDict();
+    };
+    r.onend=()=>{
+      if(rec===r)rec=null;mic.classList.remove('rec');
+      if(done)return;
+      // Manche Android-Geräte liefern nur ein Zwischenergebnis und kein Endergebnis
+      if(interim.length&&recEval(interim))return;
+      // Sofort beendet, ohne dass etwas gehört wurde: einmal still neu starten
+      if(!auto&&!heardSound&&Date.now()-t0<1500){startRec(true);return}
+      RECMISS++;
+      msg.textContent=RECMISS>=2?'Wieder nichts gehört. Tipp: Mikrofon antippen, kurz warten bis „sprich jetzt“ erscheint, dann deutlich sprechen. Oder nutze das Tastatur-Mikrofon unten.':'Nichts gehört – tippe nochmal aufs Mikrofon und sprich, sobald „sprich jetzt“ erscheint.';
+      if(RECMISS>=3)showDict();
+    };
+    try{r.start()}catch(e){mic.classList.remove('rec');msg.textContent='Konnte das Mikrofon nicht starten.'}
+  },auto?150:450);
 }
 
 /* ============================================================
